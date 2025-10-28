@@ -32,6 +32,12 @@
         height: 100%;
       }
     </style>
+
+    <!-- PWA manifest -->
+    <script>
+      navigator.serviceWorker.register('src/service-worker.js')
+    </script>
+    <link rel="manifest" href="manifest.json" />
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
