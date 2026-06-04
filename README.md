@@ -60,14 +60,16 @@ For PWA, use the PWABuilder extension in VS Code to package the app for Android.
   -> version can be incremented (currently 1.0.0.2)
   -> No advanced settings
   -> No need to open URL
+  (Typing all of these values in seems mandatory. However, the signing key details should be read from android-settings.json, other defaults don't seem to have an effect.)
 - Wait patiently for a few minutes while PWABuilder prepares a ZIP file with the compiled binary; there is no progress indicator but it's important not to touch VS Code during this time.
 - After receiving the zip file, save it into the project root and extract
-  -> If you get a "not valid zip file" error, it is actually ASCII with an error message. Open the .ZIP in VS Code instead.
+  -> If you get a "not valid zip file" or "unsupported format" error, it is actually ASCII with an error message. Open the .ZIP in VS Code instead.
+- Recreate the cryptographic signature for the AAB with the newly generated PWABuilder key using `. ./sign-play-store-pwa.sh`; the output SHA1 hash should be "73:1D:30:11:6C:9D:CF:4E:49:54:E7:7B:33:B2:BA:2A:43:B7:22:68"
 - Follow https://docs.pwabuilder.com/#/builder/android?id=publish . The steps are:
   -> Create a new internal/closed release at https://play.google.com/console/u/5/developers/7434546168421707608/app/4972302199314095122/tracks/4700274036132830062/releases/1/prepare with Studio Esagames
   ---> Play Console > Project > Test and Release > Internal testing > Create new release
-  -> Upload the AAB file from the extracted zip
-  ---> Name it like `1.0.0.2-initial-release.aab`
+  -> Upload the re-signed AAB file from the extracted zip
+  ---> Name the release like `1.0.0.2-initial-release.aab`
   -> If necessary, update the signing key. Use the Play Console's "update signing key" > "Java keystore" and follow instructions. pepk.jar is already installed in ./key-signing/pepk.jar
   ---> for the signing key instructions step 3, run this in the project root: `( cd key-signing && JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home java -jar pepk.jar --keystore=../com.studioesagames.the_final_decade/signing.keystore --alias=my-key-alias --output=tfd-keystore.zip --include-cert --rsa-aes-encryption --encryption-key-path=encryption_public_key.pem )`
   ---> for the passwords, check the details at `com.studioesagames.the_final_decade/signing-key-info.txt`

@@ -28,3 +28,4 @@ dist-ssr
 com.studioesagames.t*
 key-signing
 android-settings.json
+sign-play-store-pwa.sh
