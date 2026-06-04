@@ -81,6 +81,9 @@ export const SelectionScreen = () => {
       functionEffect: (gs) => {
         const gsWithHuman = {
           ...gs,
+          spGain: gs.spGain + human.spGain,
+          epGain: gs.epGain + human.epGain,
+          rpGain: gs.rpGain + human.rpGain,
           humans: [...gs.humans, human],
           humanSelections: gs.humanSelections.slice(1), // Remove the first group after selection
         }
@@ -114,6 +117,7 @@ export const SelectionScreen = () => {
       functionEffect: (gs) => {
         const gsWithBreakthrough = {
           ...gs,
+          
           breakthroughSelections: gs.breakthroughSelections.slice(1), // Remove first breakthrough group after selection
           breakthroughs: existingBreakthrough
             ? gs.breakthroughs.map((b) => (b.id === breakthrough.id ? { ...b, level: b.level + 1 } : b))

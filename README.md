@@ -49,7 +49,7 @@ Once you consistently pass the first year, you can start optimizing for the next
 
 For PWA, use the PWABuilder extension in VS Code to package the app for Android. Follow these steps:
 
-- Delete the package zip file if it exists (yes, this is mandatory)
+- Delete the package zip file if it exists (yes, this is mandatory) (default name com.studioesagames.the_final_decade.zip)
 - Copy the URL for the manifest to clipboard: https://studioesagames.com/tfd/manifest.json
 - cmd + shift + p -> "PWABuilder Studio: Choose existing web manifest", select ./public/manifest.json
 - cmd + shift + p -> "PWABuilder Studio: Package your PWA" and input each of the following
@@ -57,16 +57,17 @@ For PWA, use the PWABuilder extension in VS Code to package the app for Android.
   -> https://studioesagames.com/tfd/
   -> https://studioesagames.com/tfd/manifest.json
   -> `com.studioesagames.the_final_decade`
-  -> version can be incremented
+  -> version can be incremented (currently 1.0.0.2)
   -> No advanced settings
   -> No need to open URL
+- Wait patiently for a few minutes while PWABuilder prepares a ZIP file with the compiled binary; there is no progress indicator but it's important not to touch VS Code during this time.
 - After receiving the zip file, save it into the project root and extract
   -> If you get a "not valid zip file" error, it is actually ASCII with an error message. Open the .ZIP in VS Code instead.
 - Follow https://docs.pwabuilder.com/#/builder/android?id=publish . The steps are:
-  -> Create a new internal/closed release at https://play.google.com/console/u/5/developers/7434546168421707608/app/4972302199314095122/tracks/4700274036132830062/releases/1/prepare
-  ---> Play Console > Project > Test and Release > Internal/Closed testing > Create new release
+  -> Create a new internal/closed release at https://play.google.com/console/u/5/developers/7434546168421707608/app/4972302199314095122/tracks/4700274036132830062/releases/1/prepare with Studio Esagames
+  ---> Play Console > Project > Test and Release > Internal testing > Create new release
   -> Upload the AAB file from the extracted zip
-  ---> Name it like `1.0.0.0-initial-release`
+  ---> Name it like `1.0.0.2-initial-release.aab`
   -> If necessary, update the signing key. Use the Play Console's "update signing key" > "Java keystore" and follow instructions. pepk.jar is already installed in ./key-signing/pepk.jar
   ---> for the signing key instructions step 3, run this in the project root: `( cd key-signing && JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home java -jar pepk.jar --keystore=../com.studioesagames.the_final_decade/signing.keystore --alias=my-key-alias --output=tfd-keystore.zip --include-cert --rsa-aes-encryption --encryption-key-path=encryption_public_key.pem )`
   ---> for the passwords, check the details at `com.studioesagames.the_final_decade/signing-key-info.txt`

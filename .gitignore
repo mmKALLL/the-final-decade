@@ -27,3 +27,4 @@ dist-ssr
 # deployment related files
 com.studioesagames.t*
 key-signing
+android-settings.json

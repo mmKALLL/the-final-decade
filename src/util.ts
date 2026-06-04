@@ -1,4 +1,4 @@
-import { Breakthrough, Effect, GameState, HumanRank, HumanType, Language, Param, SingleEffect, Weighted } from './types'
+import { Breakthrough, Effect, GameState, HumanRank, Language, Param, SingleEffect, Weighted } from './types'
 
 export const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min
 export const getYear = (turn: number) => Math.floor(turn / 12) + 1
@@ -155,7 +155,7 @@ export const seniorityMultipliers: Record<HumanRank, number> = {
 }
 
 // Calculate team multipliers based on senior and lead ranks
-export const calculateTeamMultipliers = (gs: GameState): Record<HumanType, number> => {
+export const calculateTeamMultipliers = (gs: GameState): Record<'sp' | 'ep' | 'rp', number> => {
   const spHumans = gs.humans.filter((human) => human.type === 'sp')
   const epHumans = gs.humans.filter((human) => human.type === 'ep')
   const rpHumans = gs.humans.filter((human) => human.type === 'rp')
@@ -166,28 +166,34 @@ export const calculateTeamMultipliers = (gs: GameState): Record<HumanType, numbe
 
   // Seniors give 10% boost each, Leads give 25% boost each, Coaches give 40% boost each. The boosts are additive.
   return {
-    sp: 1 + (spMultipliers.reduce((acc, mult) => acc + (mult - 1), 0) || 0),
-    ep: 1 + (epMultipliers.reduce((acc, mult) => acc + (mult - 1), 0) || 0),
-    rp: 1 + (rpMultipliers.reduce((acc, mult) => acc + (mult - 1), 0) || 0),
+    sp: spMultipliers.reduce((acc, mult) => acc + (mult - 1), 0),
+    ep: epMultipliers.reduce((acc, mult) => acc + (mult - 1), 0),
+    rp: rpMultipliers.reduce((acc, mult) => acc + (mult - 1), 0),
   }
 }
 
 // Calculate resource production broken down by type
-// TODO: Add calculation of multipliers from breakthoughts
 export const calculateResourceProduction = (gs: GameState) => {
-  const baseSpProduction = gs.humans.reduce((acc, human) => acc + human.spGeneration, 0)
-  const baseEpProduction = gs.humans.reduce((acc, human) => acc + human.epGeneration, 0)
-  const baseRpProduction = gs.humans.reduce((acc, human) => acc + human.rpGeneration, 0)
+  const baseSpProduction = gs.humans.reduce((acc, human) => acc + human.spGain, 0)
+  const baseEpProduction = gs.humans.reduce((acc, human) => acc + human.epGain, 0)
+  const baseRpProduction = gs.humans.reduce((acc, human) => acc + human.rpGain, 0)
 
   const teamMultiplier = calculateTeamMultipliers(gs)
+  const breakthroughMultiplier = { sp: 0, ep: 0, rp: 0 } // TODO
 
-  const totalSpProduction = Math.round(baseSpProduction * teamMultiplier.sp)
-  const totalEpProduction = Math.round(baseEpProduction * teamMultiplier.ep)
-  const totalRpProduction = Math.round(baseRpProduction * teamMultiplier.rp)
+  const totalMultiplier = {
+    sp: gs.spMultiplier + teamMultiplier.sp + breakthroughMultiplier.sp,
+    ep: gs.epMultiplier + teamMultiplier.ep + breakthroughMultiplier.ep,
+    rp: gs.rpMultiplier + teamMultiplier.rp + breakthroughMultiplier.rp,
+  }
+
+  const totalSpProduction = Math.ceil(baseSpProduction * totalMultiplier.sp)
+  const totalEpProduction = Math.ceil(baseEpProduction * totalMultiplier.ep)
+  const totalRpProduction = Math.ceil(baseRpProduction * totalMultiplier.rp)
 
   return {
-    sp: { base: baseSpProduction, multiplier: teamMultiplier.sp.toFixed(2), total: totalSpProduction },
-    ep: { base: baseEpProduction, multiplier: teamMultiplier.ep.toFixed(2), total: totalEpProduction },
-    rp: { base: baseRpProduction, multiplier: teamMultiplier.rp.toFixed(2), total: totalRpProduction },
+    sp: { base: baseSpProduction, multiplier: totalMultiplier.sp.toFixed(2), total: totalSpProduction },
+    ep: { base: baseEpProduction, multiplier: totalMultiplier.ep.toFixed(2), total: totalEpProduction },
+    rp: { base: baseRpProduction, multiplier: totalMultiplier.rp.toFixed(2), total: totalRpProduction },
   }
 }
