@@ -51,6 +51,7 @@ Once you consistently pass the first year, you can start optimizing for the next
 Building the package binary .AAB file (Bubblewrap method):
 
 - Get the signing key password from signing-key-info.txt
+- `cd bubblewrap`
 - `bubblewrap build`
 - Use the password for both prompts
 
