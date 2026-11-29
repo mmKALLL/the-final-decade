@@ -88,9 +88,17 @@ function applyActionEventHandlers(gs: GameState, eventId: EventId): GameState {
       : []
   )
 
-  // Apply each handler, allowing it to modify the effect stack
+  // Apply each handler. A declarative `paramEffect` is scaled by the breakthrough level and routed
+  // through the effect stack so modifiers and param event handlers still apply; an imperative `apply`
+  // gets full control over the game state. A handler may use either or both.
   allHandlers.forEach(({ handler, level }) => {
-    updatedGs = handler.apply(updatedGs, level)
+    if (handler.paramEffect) {
+      const effectStack: EffectStack = handler.paramEffect.map((e) => ({ ...e, amount: e.amount * level, depth: 0 }))
+      updatedGs = reduceEffect(effectStack, updatedGs, 0)
+    }
+    if (handler.apply) {
+      updatedGs = handler.apply(updatedGs, level)
+    }
   })
 
   return updatedGs

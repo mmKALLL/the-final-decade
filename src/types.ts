@@ -189,7 +189,14 @@ export type EventId =
   | 'levelUpBreakthrough'
 
 export type ActionEventHandlerFunction = (gs: GameState, level: number) => GameState
-export type ActionEventHandler = { trigger: EventId; apply: ActionEventHandlerFunction }
+export type ActionEventHandler = {
+  trigger: EventId
+  // Imperative handler with full control over the game state. Optional so a handler can be purely declarative.
+  apply?: ActionEventHandlerFunction
+  // Declarative handler: amounts are scaled by the breakthrough's level and routed through the effect
+  // stack (so modifiers and param event handlers still apply). Each SingleEffect can carry a `source`.
+  paramEffect?: Effect
+}
 
 export type ParamEventHandlerFunction = (gs: GameState, level: number, param: Param, value: number) => GameState
 export type ParamEventHandler = { trigger: Param; apply: ParamEventHandlerFunction }
@@ -205,6 +212,14 @@ export type Param =
   | 'ep'
   | 'sp'
   | 'up'
+  // Base gain and multiplier fields on GameState, so breakthroughs/humans can target them via effects
+  // (e.g. "increase 💬 multiplier by 0.2" or "base 🧪 gain +1"). See the spBaseGains/spMultipliers card.
+  | 'spGain'
+  | 'epGain'
+  | 'rpGain'
+  | 'spMultiplier'
+  | 'epMultiplier'
+  | 'rpMultiplier'
   | 'humanSelection'
   | 'breakthroughSelection'
 
